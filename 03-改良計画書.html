@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+  <meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>フォーム営業自動化ツール 改良計画書 — 本ツール</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2230; --border:#30363d;
+    --text:#e6edf3; --muted:#8b949e; --blue:#58a6ff; --blue2:#1f6feb;
+    --green:#3fb950; --yellow:#e3b341; --red:#f85149; --purple:#a371f7;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    line-height:1.85;font-size:15px;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px 100px;}
+  header.hero{background:linear-gradient(135deg,#161b22,#13233f);border-bottom:1px solid var(--border);
+    padding:48px 22px 40px;margin-bottom:14px;}
+  header.hero .inner{max-width:980px;margin:0 auto;}
+  .tag{display:inline-block;background:rgba(88,166,255,.15);color:var(--blue);
+    border:1px solid rgba(88,166,255,.35);border-radius:20px;padding:3px 14px;font-size:.78rem;margin-bottom:14px;}
+  h1{font-size:1.95rem;margin:.2rem 0 .5rem;font-weight:800;letter-spacing:.01em;}
+  .sub{color:var(--muted);font-size:.95rem;}
+  h2{font-size:1.35rem;margin:46px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--border);font-weight:700;}
+  h2 .n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:8px;
+    background:var(--blue2);color:#fff;font-size:.95rem;margin-right:10px;vertical-align:2px;}
+  h3{font-size:1.08rem;margin:24px 0 8px;color:var(--blue);font-weight:700;}
+  p{margin:.5rem 0;}
+  .muted{color:var(--muted);}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:16px 0;}
+  .lead{background:rgba(88,166,255,.08);border-left:4px solid var(--blue);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  .warn{background:rgba(248,81,73,.09);border-left:4px solid var(--red);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  .ok{background:rgba(63,185,80,.09);border-left:4px solid var(--green);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  .note{background:rgba(227,179,65,.09);border-left:4px solid var(--yellow);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.92rem;}
+  th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--panel2);color:var(--blue);font-weight:600;}
+  code{background:#0d1117;border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:.85em;color:#ffa657;}
+  ul,ol{margin:.4rem 0 .6rem;padding-left:1.4rem;}
+  li{margin:.28rem 0;}
+  /* 3値判定カード */
+  .verdicts{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0;}
+  .verdict{flex:1;min-width:190px;border-radius:12px;padding:16px;border:1px solid var(--border);background:var(--panel2);}
+  .verdict .vh{font-weight:800;font-size:1.05rem;margin-bottom:4px;}
+  .verdict.c{border-top:3px solid var(--green);}
+  .verdict.u{border-top:3px solid var(--yellow);}
+  .verdict.f{border-top:3px solid var(--red);}
+  .verdict .small{font-size:.82rem;color:var(--muted);}
+  /* before/after */
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0;}
+  .ba > div{flex:1;min-width:240px;border-radius:10px;padding:14px 16px;border:1px solid var(--border);}
+  .ba .before{background:rgba(248,81,73,.07);}
+  .ba .after{background:rgba(63,185,80,.07);}
+  /* ロードマップ */
+  .road{position:relative;margin:22px 0 8px;padding-left:30px;}
+  .road::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:3px;background:var(--border);border-radius:2px;}
+  .phase{position:relative;margin:0 0 16px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:15px 18px;}
+  .phase::before{content:"";position:absolute;left:-25px;top:20px;width:15px;height:15px;border-radius:50%;
+    background:var(--bg);border:3px solid var(--blue2);}
+  .phase.now::before{border-color:var(--green);background:var(--green);box-shadow:0 0 0 4px rgba(63,185,80,.25);}
+  .phase.opt::before{border-color:var(--muted);}
+  .phase .ph-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:5px;}
+  .phase .ph-name{font-weight:800;font-size:1.03rem;}
+  .badge{display:inline-block;border-radius:6px;padding:2px 9px;font-size:.74rem;font-weight:700;}
+  .b-now{background:rgba(63,185,80,.18);color:#56d364;}
+  .b-cloud{background:rgba(88,166,255,.18);color:#79c0ff;}
+  .b-opt{background:rgba(139,148,158,.18);color:#8b949e;}
+  .split{display:flex;gap:14px;flex-wrap:wrap;}
+  .split > div{flex:1;min-width:240px;}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:50px;padding-top:20px;border-top:1px solid var(--border);}
+  .toc{columns:2;column-gap:30px;font-size:.9rem;}
+  .toc a{color:var(--blue);text-decoration:none;}
+  @media(max-width:640px){.toc{columns:1;}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="inner">
+    <span class="tag">社内資料 ・ 改良計画書（設計フェーズ）</span>
+    <h1>フォーム営業自動化ツール 改良計画書</h1>
+    <p class="sub">「確実に届く・手間なく回る・人は判断だけ」を実現する作り直し計画<br>
+    弊社 ／ 2026-05-28</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <strong>この資料について</strong>
+    <p class="muted" style="margin-bottom:0;">非エンジニアの方でも読めるよう、専門用語はかみ砕いています。
+    「なぜ直すのか → 何を目指すのか → どう作るか（段階）」を1枚にまとめた、社内共有用の計画書です。</p>
+  </div>
+
+  <div class="toc">
+    <a href="#why">1. なぜ作り直すのか</a><br>
+    <a href="#now">2. 現状（今ここ）</a><br>
+    <a href="#goal">3. 目標（めざす姿）</a><br>
+    <a href="#core">4. 設計の背骨：3つの判定</a><br>
+    <a href="#human">5. 人と自動の分担</a><br>
+    <a href="#strategy">6. 営業の方向性（提案）</a><br>
+    <a href="#cloud">7. 本番サーバーでの共存</a><br>
+    <a href="#road">8. ロードマップ（5段階）</a><br>
+    <a href="#next">9. 次の一歩</a>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="why"><span class="n">1</span>なぜ作り直すのか</h2>
+  <div class="warn">
+    <strong>フォームを100件以上送ったのに、返信は0件。電話15件もほぼ手応えなし。</strong>
+  </div>
+  <p>調べた結果、原因の一つがはっきりしました。<strong>「本当は届いていない送信を、システムが"成功"と記録していた」</strong>のです。
+  送信ボタンが画面から消えただけで「たぶん成功」と判定する作りになっており、
+  実際に最初のテスト（Googleフォーム）でも、<strong>フォームが空っぽのまま「成功」</strong>と記録されていました。</p>
+  <p>つまり「送ったつもり」が積み上がっていただけ、という可能性が高い。だから<strong>まず"本当に届いているか"を正確にする</strong>ところから作り直します。</p>
+
+  <!-- 2 -->
+  <h2 id="now"><span class="n">2</span>現状（今ここ）</h2>
+  <p>このツールは5つの層でできています：①送信先リストを集める →②送信処理 →③AI解析・フォーム入力 →④結果の記録 →⑤レポート・管理画面。</p>
+  <h3>すでに直したもの（このプロジェクトで対応済み）</h3>
+  <ul>
+    <li>壊れていた<strong>管理画面（ダッシュボード）を復活</strong>。リスト別・業種別・スキップ理由が見えるように。</li>
+    <li><strong>dry-run（リハーサル）モード</strong>追加。実在企業に送らず動作確認できる。</li>
+    <li><strong>Googleフォームに入力できる</strong>よう修正（以前は空欄のままだった）。</li>
+    <li>「1項目も入力できなければ送らない」<strong>空欄送信の防止</strong>。</li>
+  </ul>
+  <h3>残っている一番の弱点</h3>
+  <ul>
+    <li><strong>送信成功の判定が甘い</strong>（＝偽の成功。今回の作り直しの主対象）。</li>
+    <li>返信・アポの記録が<strong>手作業のコマンドだけ</strong>で、非エンジニアが使えない。</li>
+    <li>自動実行の設定が<strong>二重で食い違っている</strong>（古い設定が残っている）。</li>
+  </ul>
+
+  <!-- 3 -->
+  <h2 id="goal"><span class="n">3</span>目標（めざす姿）</h2>
+  <table>
+    <tr><th>目標</th><th>中身</th></tr>
+    <tr><td>① 手間なく自動</td><td>人がほぼ触らず毎日自動で動く（最終的に会社のサーバーで24時間）。リスト補充や異常通知も自動。</td></tr>
+    <tr><td>② 確実に届く率</td><td>「成功＝本当に届いた」を保証し、<strong>偽の成功をゼロに</strong>。これを成功の物差しにする。</td></tr>
+    <tr><td>③ 人は判断だけ</td><td>基本は自動。機械が苦手な判断だけを人（運用担当者）が担う。</td></tr>
+  </table>
+
+  <!-- 4 -->
+  <h2 id="core"><span class="n">4</span>設計の背骨：「迷ったら成功」をやめ「迷ったら"要確認"」へ</h2>
+  <p>これが今回の作り直しの一番の核です。送信結果を、今の「成功 or 失敗」の2つではなく、<strong>3つ</strong>に分けます。</p>
+  <div class="verdicts">
+    <div class="verdict c"><div class="vh" style="color:var(--green);">✓ 確実（confirmed）</div>
+      <div>本当に届いた</div>
+      <div class="small">完了画面・サンクスページ・完了メッセージなど、届いた証拠がある</div></div>
+    <div class="verdict u"><div class="vh" style="color:var(--yellow);">？ 要確認（uncertain）</div>
+      <div>操作はしたが証拠が弱い</div>
+      <div class="small">今まで「たぶん成功」にしていたものを全部ここへ。人が目で確認する</div></div>
+    <div class="verdict f"><div class="vh" style="color:var(--red);">✗ 失敗（failed）</div>
+      <div>届いていない</div>
+      <div class="small">エラー表示・送信ボタンが残る・入力0件 など</div></div>
+  </div>
+  <div class="ba">
+    <div class="before"><strong>今まで</strong><br>判定できない送信を「成功」に混ぜていた → 返信0でも原因が見えない</div>
+    <div class="after"><strong>これから</strong><br>判定できないものは「要確認」に隔離 → <strong>「確実に届いた率」</strong>が数字で見える</div>
+  </div>
+  <div class="ok" style="margin-bottom:0;">この1つの工夫で、偽の成功が消え、3つの目標（自動・確実・人は判断だけ）が1本につながります。</div>
+
+  <!-- 5 -->
+  <h2 id="human"><span class="n">5</span>人と自動の分担</h2>
+  <div class="split">
+    <div>
+      <h3>🤖 自動でやること</h3>
+      <ul>
+        <li>毎日の送信</li>
+        <li>送信先リストの補充</li>
+        <li>異常時のSlack通知</li>
+        <li>集計・レポート</li>
+      </ul>
+    </div>
+    <div>
+      <h3>🧑 人（運用担当者）が担うこと</h3>
+      <ul>
+        <li><strong>要確認キューの目視確定</strong>（スクショを見て「届いた/ダメ」を1クリック）</li>
+        <li><strong>返信・アポの記録</strong>（画面から）</li>
+        <li>（任意）重要リードの文面の最終承認</li>
+        <li>ターゲット方針・文面戦略の決定</li>
+      </ul>
+    </div>
+  </div>
+  <div class="lead" style="margin-bottom:0;"><strong>運用担当者の毎日の仕事は2つだけ</strong>：「要確認バッジを0にする」「返信が来たら記録する」。それ以外は全部自動。</div>
+
+  <!-- 6 -->
+  <h2 id="strategy"><span class="n">6</span>営業の方向性（私からの提案）</h2>
+  <div class="card" style="margin-top:8px;">
+    <strong>「信頼できる量」で進める。</strong>
+    <p class="muted" style="margin-bottom:0;">今すぐ送信量を増やしたり、逆に絞ったりはしません。
+    まず<strong>"本当に届いている率"を見える化・担保</strong>するのが先。今は届いているかすら分からないので、
+    量・質どちらに振っても効果が測れないからです。確実に届く率と業種別データが見えてから、量/質の最終判断を一緒に行います。</p>
+  </div>
+
+  <!-- 7 -->
+  <h2 id="cloud"><span class="n">7</span>本番サーバー（クラウド）での共存</h2>
+  <p>最終的には会社契約の<strong>クラウドサーバー（Linux）で24時間稼働</strong>させます。同サーバーでは既に Claude Code・AI社員（Slack報告）・Supabase が動いているため、<strong>完全に独立した「間借り」</strong>にして衝突を避けます。</p>
+  <table>
+    <tr><th>心配ごと</th><th>対策</th></tr>
+    <tr><td>既存のプロセスと干渉</td><td>専用フォルダ＋専用の実行環境＋専用のジョブ名で隔離。短時間バッチなので常駐サービスと衝突しない</td></tr>
+    <tr><td>Supabaseのデータと混ざる</td><td><strong>混ざらない。</strong>このツールは自前のSQLite（独立したファイル）だけ使い、Supabaseには触れない</td></tr>
+    <tr><td>SlackがAI社員の報告と混ざる</td><td><strong>専用チャンネル＋専用Webhook</strong>に分ける（設定変更だけ）</td></tr>
+    <tr><td>画面のポートの取り合い</td><td>空いているポートに設定（デプロイ時に確認）</td></tr>
+    <tr><td>サーバーが重くなる</td><td>ブラウザは1個ずつ・数分だけ。負荷は限定的。送信件数を控えめに設定</td></tr>
+  </table>
+  <div class="note" style="margin-bottom:0;"><strong>進め方：</strong>いきなり本番に載せず、<strong>まず手元（Mac）で完成・検証 →「確実に動く」確認が取れてからクラウドへ</strong>。事故の切り分けがしやすく、リスクが最小です。</div>
+
+  <!-- 8 -->
+  <h2 id="road"><span class="n">8</span>ロードマップ（5段階）</h2>
+  <div class="road">
+    <div class="phase now">
+      <div class="ph-head"><span class="ph-name">フェーズ1：偽の成功を撲滅</span><span class="badge b-now">今ここから・手元</span></div>
+      <p class="muted" style="margin:0;">送信結果を「確実／要確認／失敗」の3つに分け、送信後は必ずスクショを保存。確認画面（2段階フォーム）も確実に突破。→ <strong>「確実に届いた率」が出せるようになる。</strong></p>
+    </div>
+    <div class="phase">
+      <div class="ph-head"><span class="ph-name">フェーズ2：要確認キュー（人が捌く画面）</span><span class="badge b-now">手元</span></div>
+      <p class="muted" style="margin:0;">「要確認」を管理画面に一覧表示。送信時のスクショを見て、運用担当者が「届いた/ダメ」を1クリック。返信記録も画面から。</p>
+    </div>
+    <div class="phase">
+      <div class="ph-head"><span class="ph-name">フェーズ3：無人運用の形を完成・検証</span><span class="badge b-now">手元</span></div>
+      <p class="muted" style="margin:0;">平日のみ自動実行、リスト補充、異常時のSlack通知を整える。手元で数日、無人で回ることを確認＝<strong>「動く確認」のゴール</strong>。</p>
+    </div>
+    <div class="phase">
+      <div class="ph-head"><span class="ph-name">フェーズ4：クラウドサーバーへデプロイ</span><span class="badge b-cloud">本番・24時間</span></div>
+      <p class="muted" style="margin:0;">確認できた状態を会社のサーバーに載せ、24時間無人稼働。既存サービスと共存（前章の対策）。</p>
+    </div>
+    <div class="phase opt">
+      <div class="ph-head"><span class="ph-name">フェーズ5（任意）：精度の上積み</span><span class="badge b-opt">余力があれば</span></div>
+      <p class="muted" style="margin:0;">重要リードの文面承認、返信の自動検知、Googleカレンダー予約URLの画面設定、必要ならSupabase連携。</p>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <h2 id="next"><span class="n">9</span>次の一歩</h2>
+  <div class="ok">
+    <strong>フェーズ1（偽の成功の撲滅）から着手します。</strong>
+    <ol style="margin-bottom:0;">
+      <li>送信結果を「確実／要確認／失敗」の3判定に作り替える</li>
+      <li>送信後は必ずスクショを保存し、後から証拠を確認できるように</li>
+      <li>リハーサル（dry-run）＋少数の実送信で、正しく分類されることを確認</li>
+    </ol>
+  </div>
+
+  <footer>
+    フォーム営業自動化ツール 改良計画書 ／ 弊社 ／ 2026-05-28<br>
+    本資料は社内検討用です。
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>フォーム営業自動化ツール｜仕組み完全ガイド</title>
+<style>
+  :root{
+    --bg:#0f1729; --bg2:#16213e; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --primary:#4f46e5; --primary-d:#3730a3; --accent:#06b6d4;
+    --green:#16a34a; --green-bg:#dcfce7; --yellow:#ca8a04; --yellow-bg:#fef9c3;
+    --orange:#ea580c; --orange-bg:#ffedd5; --red:#dc2626; --red-bg:#fee2e2;
+    --blue-bg:#dbeafe; --purple-bg:#ede9fe; --teal-bg:#cffafe;
+    --radius:14px; --shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); background:#f4f5fb;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    line-height:1.85; font-size:16px; -webkit-font-smoothing:antialiased;
+  }
+  /* ── Hero ── */
+  .hero{
+    background:radial-gradient(1200px 500px at 20% -10%,#3b3a8f 0%,transparent 60%),
+               linear-gradient(135deg,#0f1729 0%,#16213e 60%,#1e2a52 100%);
+    color:#fff; padding:64px 24px 56px; text-align:center;
+  }
+  .hero .eyebrow{letter-spacing:.25em; font-size:13px; color:#a5b4fc; font-weight:700; text-transform:uppercase}
+  .hero h1{font-size:clamp(28px,5vw,46px); margin:14px 0 10px; line-height:1.25; font-weight:800}
+  .hero p{max-width:760px; margin:0 auto; color:#cbd5e1; font-size:17px}
+  .hero .pill-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:26px}
+  .hero .pill{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); color:#e2e8f0;
+    padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600}
+  /* ── Nav ── */
+  nav.toc{position:sticky; top:0; z-index:50; background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--line); padding:10px 16px;
+    display:flex; gap:6px; flex-wrap:wrap; justify-content:center; box-shadow:0 1px 8px rgba(0,0,0,.04)}
+  nav.toc a{font-size:13px; font-weight:600; color:var(--muted); text-decoration:none;
+    padding:6px 12px; border-radius:999px; transition:.15s; white-space:nowrap}
+  nav.toc a:hover{background:var(--primary); color:#fff}
+  /* ── Layout ── */
+  main{max-width:980px; margin:0 auto; padding:48px 22px 80px}
+  section{margin-bottom:64px; scroll-margin-top:70px}
+  .sec-num{display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px;
+    background:var(--primary); color:#fff; border-radius:10px; font-weight:800; font-size:16px; margin-right:12px}
+  h2{font-size:27px; font-weight:800; display:flex; align-items:center; margin:0 0 8px; line-height:1.3}
+  h2 .sub{display:block; font-size:13px; color:var(--muted); font-weight:600; margin-left:46px; margin-top:2px}
+  .lead{color:var(--muted); margin:0 0 24px; padding-left:46px; font-size:16px}
+  h3{font-size:19px; font-weight:700; margin:32px 0 12px; padding-left:12px; border-left:4px solid var(--accent)}
+  p{margin:0 0 14px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px; box-shadow:var(--shadow); margin-bottom:18px}
+  .note{background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; padding:16px 18px; font-size:15px; color:#475569}
+  .note b{color:var(--ink)}
+  code{background:#eef2ff; color:#4338ca; padding:2px 7px; border-radius:6px; font-size:13.5px;
+    font-family:"SF Mono","Menlo",monospace; font-weight:600}
+  /* ── Analogy banner ── */
+  .analogy{display:flex; gap:18px; align-items:flex-start; background:linear-gradient(135deg,#eef2ff,#faf5ff);
+    border:1px solid #ddd6fe; border-radius:var(--radius); padding:22px 24px}
+  .analogy .ico{font-size:40px; line-height:1}
+  .analogy h4{margin:0 0 6px; font-size:17px; color:var(--primary-d)}
+  .analogy p{margin:0; color:#4b5563}
+  /* ── Tech grid ── */
+  .tech-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px}
+  .tech{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; box-shadow:var(--shadow)}
+  .tech .h{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+  .tech .ico{width:38px; height:38px; border-radius:10px; display:grid; place-items:center; font-size:20px; flex:none}
+  .tech .name{font-weight:800; font-size:15px; line-height:1.3}
+  .tech .role{font-size:12px; color:var(--muted); font-weight:600}
+  .tech .desc{font-size:14px; color:#475569; margin:0}
+  /* ── Architecture diagram ── */
+  .arch{background:#0f1729; border-radius:var(--radius); padding:26px 20px; color:#e2e8f0}
+  .arch .layer{margin-bottom:18px}
+  .arch .layer:last-child{margin-bottom:0}
+  .arch .ltitle{font-size:12px; letter-spacing:.15em; color:#94a3b8; font-weight:700; margin-bottom:10px; text-transform:uppercase}
+  .arch .row{display:flex; gap:12px; flex-wrap:wrap}
+  .abox{flex:1 1 140px; min-width:130px; background:#1e293b; border:1px solid #334155; border-radius:10px;
+    padding:12px 14px; text-align:center}
+  .abox .t{font-weight:700; font-size:14px; color:#fff}
+  .abox .d{font-size:12px; color:#94a3b8; margin-top:3px}
+  .abox.ai{background:linear-gradient(135deg,#4c1d95,#5b21b6); border-color:#7c3aed}
+  .abox.db{background:linear-gradient(135deg,#0c4a6e,#075985); border-color:#0ea5e9}
+  .abox.out{background:linear-gradient(135deg,#064e3b,#065f46); border-color:#10b981}
+  .arch .down{text-align:center; color:#64748b; font-size:22px; margin:6px 0; line-height:1}
+  /* ── Pipeline ── */
+  .pipe{counter-reset:step; position:relative; margin-top:8px}
+  .step{position:relative; background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px 18px 66px; margin-bottom:14px; box-shadow:var(--shadow)}
+  .step::before{counter-increment:step; content:counter(step); position:absolute; left:16px; top:18px;
+    width:34px; height:34px; background:var(--primary); color:#fff; border-radius:50%;
+    display:grid; place-items:center; font-weight:800; font-size:15px}
+  .step h4{margin:0 0 4px; font-size:16.5px}
+  .step p{margin:0; font-size:14.5px; color:#475569}
+  .step .meta{display:inline-flex; gap:6px; flex-wrap:wrap; margin-top:9px}
+  .tag{font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px}
+  .tag.tech{background:var(--blue-bg); color:#1e40af}
+  .tag.ai{background:var(--purple-bg); color:#6d28d9}
+  .tag.db{background:var(--teal-bg); color:#0e7490}
+  .tag.skip{background:var(--yellow-bg); color:#92400e}
+  .branch{margin:-6px 0 14px 66px; padding:10px 14px; background:var(--yellow-bg); border-radius:10px;
+    font-size:13px; color:#854d0e; border-left:3px solid var(--yellow)}
+  .branch b{color:#713f12}
+  .pipe .arrow{text-align:center; color:#cbd5e1; font-size:20px; margin:-6px 0 8px; margin-left:33px}
+  /* ── Lifecycle horizontal ── */
+  .flow{display:flex; align-items:stretch; gap:0; flex-wrap:wrap; margin-top:8px}
+  .fnode{flex:1 1 150px; background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px; text-align:center; box-shadow:var(--shadow); position:relative; min-width:140px}
+  .fnode .fico{font-size:26px; margin-bottom:6px}
+  .fnode .ft{font-weight:800; font-size:14px}
+  .fnode .fd{font-size:12px; color:var(--muted); margin-top:4px}
+  .farrow{display:grid; place-items:center; color:var(--primary); font-size:22px; padding:0 4px; font-weight:800}
+  /* ── Table ── */
+  table{width:100%; border-collapse:collapse; background:var(--card); border-radius:12px; overflow:hidden;
+    box-shadow:var(--shadow); font-size:14.5px}
+  th{background:#312e81; color:#fff; text-align:left; padding:12px 14px; font-size:13px; letter-spacing:.03em}
+  td{padding:11px 14px; border-top:1px solid var(--line); vertical-align:top}
+  tr:nth-child(even) td{background:#fafafe}
+  td code{white-space:nowrap}
+  /* ── Security cards ── */
+  .sev{border-radius:14px; padding:18px 20px; margin-bottom:14px; border:1px solid}
+  .sev .head{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+  .badge{font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; letter-spacing:.04em; flex:none}
+  .sev h4{margin:0; font-size:16px}
+  .sev p{margin:6px 0 0; font-size:14.5px; color:#475569}
+  .sev.high{background:var(--red-bg); border-color:#fca5a5} .badge.high{background:var(--red); color:#fff}
+  .sev.mid{background:var(--orange-bg); border-color:#fdba74} .badge.mid{background:var(--orange); color:#fff}
+  .sev.gov{background:var(--yellow-bg); border-color:#fde047} .badge.gov{background:var(--yellow); color:#fff}
+  .sev.ok{background:var(--green-bg); border-color:#86efac} .badge.ok{background:var(--green); color:#fff}
+  .sev code{background:rgba(255,255,255,.6)}
+  /* ── misc ── */
+  ul.clean{margin:6px 0 0; padding-left:20px}
+  ul.clean li{margin-bottom:6px; font-size:14.5px; color:#475569}
+  .kbd{font-family:"SF Mono",monospace; background:#1e293b; color:#a5f3fc; padding:2px 8px; border-radius:6px; font-size:13px}
+  footer{text-align:center; color:var(--muted); font-size:13px; padding:30px 20px 50px; border-top:1px solid var(--line)}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media(max-width:680px){ .two{grid-template-columns:1fr} .lead,h2 .sub{padding-left:0; margin-left:0} .farrow{transform:rotate(90deg)} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">仕組み完全ガイド</div>
+  <h1>フォーム営業自動化ツール<br>― 裏側では何が起きている？</h1>
+  <p>企業サイトを自動で巡回し、問い合わせフォームにAIが作った営業文を入力・送信する仕組みを、専門用語ゼロの状態からていねいに解説します。</p>
+  <div class="pill-row">
+    <span class="pill">🐍 Python</span>
+    <span class="pill">🎭 Playwright（ブラウザ自動操作）</span>
+    <span class="pill">🤖 Gemini AI</span>
+    <span class="pill">🗄️ SQLite</span>
+    <span class="pill">📊 Flask ダッシュボード</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#overview">① 概要</a>
+  <a href="#tech">② 使用技術</a>
+  <a href="#arch">③ 全体像</a>
+  <a href="#pipeline">④ 1社の処理</a>
+  <a href="#lifecycle">⑤ データの流れ</a>
+  <a href="#safety">⑥ 安全装置</a>
+  <a href="#glossary">⑦ 用語集</a>
+  <a href="#security">⑧ リスク</a>
+</nav>
+
+<main>
+
+<!-- ① 概要 -->
+<section id="overview">
+  <h2><span class="sec-num">1</span>このツールは何をするもの？<span class="sub">まずは一言で</span></h2>
+  <p class="lead">「営業メールを送る相手を探し、各社の問い合わせフォームに自動でメッセージを入力・送信し、その結果を集計する」――この一連の作業を人手ゼロで回す仕組みです。</p>
+
+  <div class="analogy">
+    <div class="ico">🤖</div>
+    <div>
+      <h4>たとえるなら「フォーム入力を延々とこなす派遣ロボット」</h4>
+      <p>人間の営業担当が、企業サイトを開いて「お問い合わせ」ページを探し、会社概要を読んで相手に合わせた文章を考え、フォームに打ち込んで送信する――この作業を <b>1日あたり数百社ぶん、休まず・文句も言わず</b> 行うロボットだと考えてください。文章を考える「頭脳」の部分だけはAI（Gemini）が担当します。</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3 style="margin-top:0">具体的に「やっていること」3つ</h3>
+    <div class="flow">
+      <div class="fnode"><div class="fico">🔎</div><div class="ft">1. 相手を探す</div><div class="fd">検索サイトや求人サイトから営業先の企業リストを自動収集</div></div>
+      <div class="farrow">→</div>
+      <div class="fnode"><div class="fico">✍️</div><div class="ft">2. 文章を作って送る</div><div class="fd">各社サイトを読み、AIが文面を作り、フォームに入力して送信</div></div>
+      <div class="farrow">→</div>
+      <div class="fnode"><div class="fico">📈</div><div class="ft">3. 結果を集計</div><div class="fd">送信数・返信率をDB保存し、ダッシュボードやSlackで可視化</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ② 使用技術 -->
+<section id="tech">
+  <h2><span class="sec-num">2</span>使われている技術（登場人物）<span class="sub">専門用語を「つまり何？」で説明</span></h2>
+  <p class="lead">このツールは、いくつかの「部品」を組み合わせて作られています。それぞれが何者なのかを、ふだんの言葉で紹介します。</p>
+
+  <div class="tech-grid">
+    <div class="tech">
+      <div class="h"><div class="ico" style="background:var(--blue-bg)">🐍</div><div><div class="name">Python</div><div class="role">プログラミング言語</div></div></div>
+      <p class="desc"><b>つまり：</b>このツール全体を動かしている言語。すべての処理（.pyファイル）はPythonで書かれています。</p>
+    </div>
+    <div class="tech">
+      <div class="h"><div class="ico" style="background:var(--purple-bg)">🎭</div><div><div class="name">Playwright</div><div class="role">ブラウザ自動操作</div></div></div>
+      <p class="desc"><b>つまり：</b>Chromeなどのブラウザを<b>プログラムが手動で操作</b>する道具。人間の代わりにページを開き、ボタンを押し、入力欄に文字を打ちます。</p>
+    </div>
+    <div class="tech">
+      <div class="h"><div class="ico" style="background:var(--teal-bg)">👻</div><div><div class="name">ヘッドレスブラウザ</div><div class="role">画面なしブラウザ</div></div></div>
+      <p class="desc"><b>つまり：</b>画面を表示せず裏側だけで動くブラウザ。設定 <code>headless: true</code> でこのモードになり、人目につかず高速に動きます。</p>
+    </div>
+    <div class="tech">
+      <div class="h"><div class="ico" style="background:var(--green-bg)">🧹</div><div><div class="name">スクレイピング</div><div class="role">情報の抜き出し</div></div></div>
+      <p class="desc"><b>つまり：</b>Webページから必要な情報（会社概要・問い合わせリンクなど）を機械的に拾い集めること。<code>BeautifulSoup</code> という道具で文章を抽出します。</p>
+    </div>
+    <div class="tech">
+      <div class="h"><div class="ico" style="background:var(--purple-bg)">🤖</div><div><div class="name">Gemini（生成AI）</div><div class="role">文章を考える頭脳</div></div></div>
+      <p class="desc"><b>つまり：</b>Googleの生成AI（ChatGPTの仲間）。会社の要約・営業文の作成・フォーム欄の意味判定を担当する「文章まわりの頭脳」です。</p>
+    </div>
+    <div class="tech">
+      <div class="h"><div class="ico" style="background:var(--blue-bg)">🗄️</div><div><div class="name">SQLite</div><div class="role">データベース</div></div></div>
+      <p class="desc"><b>つまり：</b>営業先や送信履歴を保存する「1ファイルで完結する台帳」。<code>data/*.db</code> という1個のファイルに全データが入ります。</p>
+    </div>
+    <div class="tech">
+      <div class="h"><div class="ico" style="background:var(--orange-bg)">📊</div><div><div class="name">Flask</div><div class="role">Webダッシュボード</div></div></div>
+      <p class="desc"><b>つまり：</b>ブラウザで見られる管理画面を作る道具。送信数や返信率をグラフで表示します（<code>dashboard/app.py</code>）。</p>
+    </div>
+    <div class="tech">
+      <div class="h"><div class="ico" style="background:var(--green-bg)">⏰</div><div><div class="name">launchd / cron</div><div class="role">定時実行</div></div></div>
+      <p class="desc"><b>つまり：</b>Mac/サーバーに「毎日この時間に自動で動かして」と予約する仕組み。30分おきに自動でキャンペーンを回します。</p>
+    </div>
+    <div class="tech">
+      <div class="h"><div class="ico" style="background:var(--teal-bg)">📋</div><div><div class="name">Google Sheets / Slack</div><div class="role">外部連携</div></div></div>
+      <p class="desc"><b>つまり：</b>結果の共有先。スプレッドシートに自動で書き出したり、Slackに日次レポートを通知したりします。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 全体像 -->
+<section id="arch">
+  <h2><span class="sec-num">3</span>全体像（アーキテクチャ図）<span class="sub">部品がどう組み合わさっているか</span></h2>
+  <p class="lead">ツールは大きく「①リード獲得 → ②司令塔 → ③実行部隊（AI・ブラウザ）→ ④保存 → ⑤出力」の5層で動きます。下の図は上から下へデータが流れていく様子です。</p>
+
+  <div class="arch">
+    <div class="layer">
+      <div class="ltitle">① リード獲得層 — 営業先を集める</div>
+      <div class="row">
+        <div class="abox"><div class="t">list_generator.py</div><div class="d">Wantedly/Green/求人ボックスから収集</div></div>
+        <div class="abox"><div class="t">lead_hunter.py</div><div class="d">Yahoo検索で企業を発掘</div></div>
+        <div class="abox"><div class="t">fix_urls.py</div><div class="d">不正確なURLを検索で補完</div></div>
+      </div>
+    </div>
+    <div class="down">▼ CSVに出力 → import でDBへ取り込み</div>
+
+    <div class="layer">
+      <div class="ltitle">② 司令塔（オーケストレーター）</div>
+      <div class="row">
+        <div class="abox" style="flex-basis:100%"><div class="t">main.py</div><div class="d">全モジュールを束ね、CLIコマンド（run / import / stats …）で操作。1社ずつ処理を指揮する</div></div>
+      </div>
+    </div>
+    <div class="down">▼ 1社ごとに下の実行部隊を呼び出す</div>
+
+    <div class="layer">
+      <div class="ltitle">③ 実行部隊 — 実際に読む・考える・打ち込む</div>
+      <div class="row">
+        <div class="abox"><div class="t">scraper.py</div><div class="d">🎭 サイトを読む</div></div>
+        <div class="abox ai"><div class="t">ai_engine.py</div><div class="d">🤖 要約・文面・欄解析（Gemini）</div></div>
+        <div class="abox"><div class="t">form_filler.py</div><div class="d">🎭 入力して送信</div></div>
+      </div>
+    </div>
+    <div class="down">▼ 結果（成功/スキップ/失敗）を記録</div>
+
+    <div class="layer">
+      <div class="ltitle">④ 保存層</div>
+      <div class="row">
+        <div class="abox db" style="flex-basis:100%"><div class="t">database.py → SQLite (data/*.db)</div><div class="d">leads（営業先）・send_log（送信履歴）・daily_counter（日次カウント）の3つの台帳</div></div>
+      </div>
+    </div>
+    <div class="down">▼ 集計して外部へ</div>
+
+    <div class="layer">
+      <div class="ltitle">⑤ 出力・可視化層</div>
+      <div class="row">
+        <div class="abox out"><div class="t">dashboard/app.py</div><div class="d">📊 Web管理画面</div></div>
+        <div class="abox out"><div class="t">sheets_export.py</div><div class="d">📋 Google Sheets</div></div>
+        <div class="abox out"><div class="t">slack_report.py</div><div class="d">💬 Slack通知</div></div>
+        <div class="abox out"><div class="t">analytics.py</div><div class="d">📈 週次PDCA分析</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:14px">🔧 <b>定期実行</b>：<code>daily_maintenance.py</code> が毎朝6:45に「失敗リードの仕分け・残量チェック・リード自動補充」を行い、<code>launchd</code>（plist）が日中30分おきに本体を起動して、全体が無人で回り続けるよう設計されています。</div>
+</section>
+
+<!-- ④ 1社の処理 -->
+<section id="pipeline">
+  <h2><span class="sec-num">4</span>1社に対して何が起きているか<span class="sub">処理の8ステップ（main.py の process_single_lead）</span></h2>
+  <p class="lead">これがこのツールの心臓部です。営業先1社ごとに、下の流れが順番に実行されます。途中で条件に合わなければ「スキップ」して次へ進みます。</p>
+
+  <div class="pipe">
+    <div class="step">
+      <h4>サイトを読み込む（スクレイピング）</h4>
+      <p>相手企業のトップページをブラウザで開き、本文テキストと「会社概要」ページを取得します。ネットワークエラー時は最大3回まで自動リトライ。</p>
+      <div class="meta"><span class="tag tech">🎭 Playwright</span><span class="tag tech">🧹 BeautifulSoup</span><span class="tag tech">scraper.py</span></div>
+    </div>
+    <div class="arrow">↓</div>
+
+    <div class="step">
+      <h4>「営業お断り」チェック</h4>
+      <p>ページ内に「営業お断り」「セールスお断り」などのキーワードがないか確認します。</p>
+      <div class="meta"><span class="tag tech">法令遵守設定</span></div>
+    </div>
+    <div class="branch">⤷ <b>見つかったら → スキップ</b>（送信しない）。これがツール側の最低限のマナー機能です。</div>
+
+    <div class="step">
+      <h4>問い合わせフォームを探す</h4>
+      <p>「お問い合わせ」「contact」などのリンクをたどってフォームのURLを特定。見つからなければサブリンクも探索します。</p>
+      <div class="meta"><span class="tag tech">リンク・URLパターン照合</span></div>
+    </div>
+    <div class="branch">⤷ <b>フォームが見つからない / HTMLが取れない → スキップ</b></div>
+
+    <div class="step">
+      <h4>AIで企業情報を要約 🤖</h4>
+      <p>読み取ったテキストをGeminiに渡し、<b>業界・事業内容・推定従業員数・資本金・上場区分</b>をJSON形式で抽出させます。</p>
+      <div class="meta"><span class="tag ai">🤖 Gemini 呼び出し①</span><span class="tag db">DBに要約を保存</span></div>
+    </div>
+    <div class="arrow">↓</div>
+
+    <div class="step">
+      <h4>ターゲット条件の判定</h4>
+      <p>従業員数が下限（既定20名）未満なら対象外。資本金・上場区分は「参考情報」として扱い、スキップ条件にはしません。</p>
+      <div class="meta"><span class="tag tech">targeting設定</span></div>
+    </div>
+    <div class="branch">⤷ <b>条件に合わなければ → スキップ</b>（例：従業員5名 → 除外）</div>
+
+    <div class="step">
+      <h4>営業文面をパーソナライズ 🤖</h4>
+      <p>テンプレート（<code>templates/*.txt</code>）の空欄を、業界・事業内容に合わせてGeminiが自然な文章に書き換えます。件名は数パターンからランダム選択（開封率を分散）、日程候補は土日を避けて自動計算。</p>
+      <div class="meta"><span class="tag ai">🤖 Gemini 呼び出し②</span><span class="tag tech">件名・日程はローカル生成</span></div>
+    </div>
+    <div class="arrow">↓</div>
+
+    <div class="step">
+      <h4>フォームの欄をAIが解析 🤖</h4>
+      <p>フォームのHTMLをGeminiに渡し、「この入力欄は会社名／氏名／メール／本文…のどれか」を判定させ、入力マップを作ります。</p>
+      <div class="meta"><span class="tag ai">🤖 Gemini 呼び出し③</span></div>
+    </div>
+    <div class="arrow">↓</div>
+
+    <div class="step">
+      <h4>フォームに入力して送信 🎭</h4>
+      <p>「ラベルから推測」＋「AIの入力マップ」のハイブリッドで各欄を埋め、Cookie同意・必須セレクト・プライバシー同意チェックを自動処理。確認画面が出れば突破し、<b>送信ボタンをクリック</b>。「送信完了」等の文言で成否を判定し、結果をDBに記録します。</p>
+      <div class="meta"><span class="tag tech">🎭 form_filler.py</span><span class="tag db">送信ログ・スクショ保存</span></div>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:6px">💡 <b>1社につきGeminiを3回呼び出す</b>（要約・文面・フォーム解析）構成です。送信が成功すると日次カウンターが1つ増え、上限に達するとその日は停止します。各社の処理の間には<b>8〜18秒のランダム待機</b>が入ります（後述の「bot回避」）。</div>
+</section>
+
+<!-- ⑤ データの流れ -->
+<section id="lifecycle">
+  <h2><span class="sec-num">5</span>データの流れ（リードの一生）<span class="sub">集める → 送る → 集計する</span></h2>
+  <p class="lead">1件の営業先（リード）が、どんな状態を経て最後にレポートになるのかを追ってみましょう。</p>
+
+  <div class="flow" style="margin-bottom:12px">
+    <div class="fnode"><div class="fico">🌐</div><div class="ft">収集</div><div class="fd">検索/求人サイトから企業を発見</div></div>
+    <div class="farrow">→</div>
+    <div class="fnode"><div class="fico">📄</div><div class="ft">CSV化</div><div class="fd">会社名・URLの一覧に</div></div>
+    <div class="farrow">→</div>
+    <div class="fnode"><div class="fico">📥</div><div class="ft">import</div><div class="fd">DBに登録（状態=未処理）</div></div>
+    <div class="farrow">→</div>
+    <div class="fnode"><div class="fico">⚙️</div><div class="ft">run</div><div class="fd">8ステップ処理を実行</div></div>
+  </div>
+  <div class="flow">
+    <div class="fnode"><div class="fico">🚦</div><div class="ft">状態が確定</div><div class="fd">送信済 / スキップ / 失敗 のいずれかに</div></div>
+    <div class="farrow">→</div>
+    <div class="fnode"><div class="fico">🗄️</div><div class="ft">記録</div><div class="fd">send_logに履歴・スクショ保存</div></div>
+    <div class="farrow">→</div>
+    <div class="fnode"><div class="fico">📊</div><div class="ft">集計</div><div class="fd">ダッシュボード/Sheets/Slackへ</div></div>
+    <div class="farrow">→</div>
+    <div class="fnode"><div class="fico">🔁</div><div class="ft">PDCA</div><div class="fd">返信を記録し週次で分析・改善</div></div>
+  </div>
+
+  <h3>リードがとりうる「状態（ステータス）」</h3>
+  <table>
+    <tr><th style="width:130px">状態</th><th>意味</th><th>その後</th></tr>
+    <tr><td><code>pending</code></td><td>未処理。これから送信される</td><td>run で処理対象になる</td></tr>
+    <tr><td><code>sent</code></td><td>送信成功</td><td>返信が来たら <span class="kbd">respond</span> で記録</td></tr>
+    <tr><td><code>skipped</code></td><td>営業お断り／フォームなし／対象外などで送らなかった</td><td>理由がDBに残る。再挑戦も可</td></tr>
+    <tr><td><code>failed</code></td><td>エラーで送信できなかった</td><td>毎朝の自動メンテで再試行 or 永久除外に仕分け</td></tr>
+  </table>
+</section>
+
+<!-- ⑥ 安全装置 -->
+<section id="safety">
+  <h2><span class="sec-num">6</span>裏側の「安全装置」<span class="sub">暴走・検出・苦情を防ぐ仕組み</span></h2>
+  <p class="lead">大量送信ツールには歯止めが必要です。このツールには、以下のブレーキが組み込まれています（設定は <code>config.yaml</code>）。</p>
+
+  <div class="two">
+    <div class="card">
+      <h3 style="margin-top:0; border-color:var(--green)">⏱️ 送信ペースの制御</h3>
+      <ul class="clean">
+        <li><b>1日の上限</b>：既定で最大件数を超えると停止（<code>max_per_day</code>）</li>
+        <li><b>送信間隔</b>：1社ごとに 8〜18秒のランダム待機</li>
+        <li><b>営業時間のみ</b>：例 6:00〜21:00 の間だけ稼働</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0; border-color:var(--green)">🥷 bot検出の回避</h3>
+      <ul class="clean">
+        <li>3種類の<b>ユーザーエージェント</b>（ブラウザの名乗り）をランダム使用</li>
+        <li><code>AutomationControlled</code> 無効化で「自動操作中」の痕跡を隠す</li>
+        <li>待機をランダム化し、機械的な等間隔アクセスを避ける</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0; border-color:var(--green)">🚫 法令・マナー配慮</h3>
+      <ul class="clean">
+        <li>「営業お断り」系キーワードを検出したら送信せずスキップ</li>
+        <li>送信前後の<b>スクリーンショット</b>を証跡として保存</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0; border-color:var(--green)">🔁 自動回復</h3>
+      <ul class="clean">
+        <li>ネットワークエラーは最大3回リトライ</li>
+        <li>失敗リードは毎朝、再試行か永久除外に自動仕分け</li>
+        <li>リード残量が減るとSlackで補充アラート</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note" style="margin-top:6px">⚠️ ただしこれらは<b>「技術的なブレーキ」であって「法的な合法性の保証」ではありません</b>。送信してよい相手か・送信頻度が適切かの判断は、利用者側の責任になります（詳細は次章）。</div>
+</section>
+
+<!-- ⑦ 用語集 -->
+<section id="glossary">
+  <h2><span class="sec-num">7</span>専門用語ミニ辞典<span class="sub">この資料に出てきた言葉</span></h2>
+  <table>
+    <tr><th style="width:200px">用語</th><th>かんたんな意味</th></tr>
+    <tr><td><b>オーケストレーター</b></td><td>全部品に指示を出す「司令塔」プログラム。ここでは <code>main.py</code>。</td></tr>
+    <tr><td><b>スクレイピング</b></td><td>Webページから必要な情報を機械的に抜き出すこと。</td></tr>
+    <tr><td><b>ヘッドレス</b></td><td>画面を表示せず裏側だけで動く状態のブラウザ。</td></tr>
+    <tr><td><b>生成AI / LLM</b></td><td>文章を生成する大規模言語モデル。ここではGoogleのGemini。</td></tr>
+    <tr><td><b>パーソナライズ</b></td><td>相手企業に合わせて文章を作り変えること。</td></tr>
+    <tr><td><b>CLI</b></td><td>コマンド入力で操作する方式。例：<span class="kbd">python3 main.py run</span></td></tr>
+    <tr><td><b>データベース(DB)</b></td><td>データを整理して保存する台帳。ここでは1ファイルのSQLite。</td></tr>
+    <tr><td><b>CSSセレクタ</b></td><td>「ページのどの入力欄か」を指し示す住所のような記号。</td></tr>
+    <tr><td><b>ユーザーエージェント</b></td><td>ブラウザが「私は○○です」と名乗る文字列。</td></tr>
+    <tr><td><b>cron / launchd</b></td><td>「毎日◯時に実行」を予約する定時実行の仕組み。</td></tr>
+    <tr><td><b>PDCA</b></td><td>計画→実行→評価→改善のサイクル。週次分析がこれにあたる。</td></tr>
+    <tr><td><b>レート制限</b></td><td>一定時間あたりの実行回数に上限を設けること。</td></tr>
+  </table>
+</section>
+
+<!-- ⑧ リスク -->
+<section id="security">
+  <h2><span class="sec-num">8</span>セキュリティ・ガバナンス上の注意点<span class="sub">前回のコード精査で判明した論点</span></h2>
+  <p class="lead">「仕組み」を理解したうえで、運用上どこが危ないのかを整理します。重大度の高い順に並べています。</p>
+
+  <div class="sev ok">
+    <div class="head"><span class="badge ok">✓ 良好</span><h4>秘密情報・顧客データの漏洩は確認されず</h4></div>
+    <p>APIキーを含む <code>config.yaml</code>、Google認証鍵 <code>service_account.json</code>、データベース・CSV・ログはすべて <code>.gitignore</code> 済みで、<b>Git履歴全体を調べても一度もコミットされていません</b>。公開リポジトリ経由での実害は見当たりませんでした。</p>
+  </div>
+
+  <div class="sev high">
+    <div class="head"><span class="badge high">高 リスク</span><h4>公開コードに「本番管理画面の所在」が書かれていた</h4></div>
+    <p><code>dashboard/app.py</code> のコメントに、グローバルIPの管理画面URL <code>https://XXX.XXX.XXX.XXX:8443</code> と「ログイン情報は config.yaml」と明記。公開リポジトリから<b>攻撃対象の場所とログイン方法が誰でも分かる</b>状態でした。ダッシュボードは <code>0.0.0.0</code>（全インターフェース公開）で起動し、全リードデータを閲覧可能です。</p>
+  </div>
+
+  <div class="sev mid">
+    <div class="head"><span class="badge mid">中 リスク</span><h4>ダッシュボードの認証が弱い</h4></div>
+    <p>パスワードは<b>平文で保存・平文で照合</b>（ハッシュ化なし）。<b>ログイン試行回数の制限がなく</b>総当たり攻撃に弱い。証明書は自己署名で中間者攻撃の余地、CSRF対策・セキュリティヘッダもなし。インターネット公開と組み合わさると深刻です。</p>
+  </div>
+
+  <div class="sev mid">
+    <div class="head"><span class="badge mid">中 リスク</span><h4>個人情報の開示</h4></div>
+    <p><code>com.canalair.form-sales.plist</code> から、作者のmacOSユーザー名・絶対パス・組織名（<code>(運用者)</code> / <code>canalair</code>）が公開コードから読み取れます。軽度ですが情報開示にあたります。</p>
+  </div>
+
+  <div class="sev gov">
+    <div class="head"><span class="badge gov">ガバナンス</span><h4>ツールが「行うこと」自体の法務・コンプライアンス</h4></div>
+    <ul class="clean" style="color:#713f12">
+      <li><b>大量フォーム送信</b>（設定上は最大数百件/日）は、相手サイトの利用規約に反する場合が多く、大量化すると業務妨害的リスクも。</li>
+      <li><b>個人情報保護法</b>：収集したリード（担当者情報・対応メモ）は個人情報になり得る。それを弱い認証のWeb画面で公開するのは安全管理措置の観点で問題。</li>
+      <li><b>第三者著作物</b>：このコードは他者（<code>(オリジナル開発者)</code>）のもので<b>ライセンス表記なし</b>。複製・社内利用には許諾確認が必要。</li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h3 style="margin-top:0">推奨アクション（優先順）</h3>
+    <ul class="clean">
+      <li><b>① ダッシュボードを社外公開しない</b>：bindを <code>127.0.0.1</code> に変更し、公開が必要ならVPN／認証プロキシ経由に。IP・認証情報のコメントは削除。</li>
+      <li><b>② 認証の強化</b>：パスワードのハッシュ化＋ログイン試行回数の制限／ロックアウト、正規のTLS証明書。</li>
+      <li><b>③ 秘密情報の非コミット運用を維持</b>（現状は適切）。</li>
+      <li><b>④ ガバナンス整備</b>：大量送信の法的根拠と、個人情報の利用目的・安全管理措置を文書化。元の公開リポジトリは所有者に非公開化を依頼。</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  フォーム営業自動化ツール 仕組み解説ガイド ／ ソースコード精査にもとづき作成<br>
+  対象リポジトリ：form-sales-automation（main ブランチ）
+</footer>
+
+</body>
+</html>

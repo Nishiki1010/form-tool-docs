@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+  <meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>フォーム営業自動化ツール 改修実施報告書 — 本ツール</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2230; --border:#30363d;
+    --text:#e6edf3; --muted:#8b949e;
+    --blue:#58a6ff; --blue2:#1f6feb; --green:#3fb950; --yellow:#e3b341;
+    --red:#f85149; --purple:#a371f7; --orange:#f0883e;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    line-height:1.85;font-size:15px;}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px 100px;}
+  header.hero{background:linear-gradient(135deg,#161b22,#13233f);border-bottom:1px solid var(--border);
+    padding:52px 22px 44px;margin-bottom:14px;}
+  header.hero .inner{max-width:1000px;margin:0 auto;}
+  .tag{display:inline-block;background:rgba(63,185,80,.15);color:var(--green);
+    border:1px solid rgba(63,185,80,.4);border-radius:20px;padding:3px 14px;font-size:.78rem;margin-bottom:14px;}
+  h1{font-size:2rem;margin:.2rem 0 .5rem;font-weight:800;letter-spacing:.01em;}
+  .sub{color:var(--muted);font-size:.95rem;}
+  h2{font-size:1.4rem;margin:46px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--border);font-weight:700;}
+  h2 .n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:8px;
+    background:var(--blue2);color:#fff;font-size:.95rem;margin-right:10px;vertical-align:2px;}
+  h3{font-size:1.1rem;margin:24px 0 8px;color:var(--blue);font-weight:700;}
+  p{margin:.5rem 0;}
+  .muted{color:var(--muted);}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 22px;margin:16px 0;}
+  .lead{background:rgba(88,166,255,.08);border-left:4px solid var(--blue);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  .warn{background:rgba(248,81,73,.09);border-left:4px solid var(--red);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  .ok{background:rgba(63,185,80,.09);border-left:4px solid var(--green);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  .note{background:rgba(227,179,65,.09);border-left:4px solid var(--yellow);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.92rem;}
+  th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--panel2);color:var(--blue);font-weight:600;}
+  code{background:#0d1117;border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:.85em;color:#ffa657;}
+  .pill{display:inline-block;border-radius:6px;padding:2px 9px;font-size:.76rem;font-weight:700;}
+  .p-green{background:rgba(63,185,80,.18);color:#56d364;}
+  .p-yellow{background:rgba(227,179,65,.18);color:#e3b341;}
+  .p-red{background:rgba(248,81,73,.18);color:#ff7b72;}
+  .p-blue{background:rgba(88,166,255,.18);color:#79c0ff;}
+  .p-purple{background:rgba(163,113,247,.18);color:#bc8cff;}
+  ul,ol{margin:.4rem 0 .6rem;padding-left:1.4rem;}
+  li{margin:.28rem 0;}
+  /* KPIカード */
+  .kpis{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;}
+  .kpi{flex:1;min-width:160px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+  .kpi .big{font-size:1.9rem;font-weight:800;line-height:1.1;}
+  .kpi .lbl{font-size:.78rem;color:var(--muted);margin-top:2px;}
+  /* 3値カード */
+  .verdicts{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0;}
+  .verdict{flex:1;min-width:190px;border-radius:12px;padding:16px;border:1px solid var(--border);background:var(--panel2);}
+  .verdict .vh{font-weight:800;font-size:1.05rem;margin-bottom:4px;}
+  .verdict.c{border-top:3px solid var(--green);}
+  .verdict.u{border-top:3px solid var(--yellow);}
+  .verdict.f{border-top:3px solid var(--red);}
+  .verdict .small{font-size:.82rem;color:var(--muted);}
+  /* before/after */
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0;}
+  .ba > div{flex:1;min-width:240px;border-radius:10px;padding:14px 16px;border:1px solid var(--border);}
+  .ba .before{background:rgba(248,81,73,.07);}
+  .ba .arrow{flex:0 0 30px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.4rem;}
+  .ba .after{background:rgba(63,185,80,.07);}
+  /* フェーズ進捗 */
+  .phase{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 22px;margin:14px 0;}
+  .phase.done::before{content:"✓";position:absolute;top:14px;right:18px;
+    background:var(--green);color:#fff;border-radius:50%;width:28px;height:28px;line-height:28px;text-align:center;font-weight:800;}
+  .phase .ph-num{display:inline-block;background:var(--blue2);color:#fff;border-radius:6px;padding:2px 10px;font-size:.78rem;margin-right:8px;}
+  .phase .ph-title{font-weight:800;font-size:1.1rem;}
+  .phase .ph-goal{color:var(--muted);font-size:.88rem;margin-top:4px;margin-bottom:10px;}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:50px;padding-top:20px;border-top:1px solid var(--border);}
+  .toc{columns:2;column-gap:30px;font-size:.9rem;}
+  .toc a{color:var(--blue);text-decoration:none;}
+  .toc a:hover{text-decoration:underline;}
+  @media(max-width:640px){.toc{columns:1;}.ba .arrow{transform:rotate(90deg);}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="inner">
+    <span class="tag">社内資料 ・ 実施報告書</span>
+    <h1>フォーム営業自動化ツール 改修実施報告書</h1>
+    <p class="sub">「迷ったら成功」を撲滅し、「確実に届く・手間なく回る・人は判断だけ」を実装した4フェーズの記録<br>
+    弊社 ／ 2026-05-28</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <strong>この資料について</strong>
+    <p class="muted" style="margin-bottom:0;">何を、なぜ、どう直したのかを、非エンジニアの方にも分かるよう一枚にまとめた**実施完了の報告**です。
+    元の計画書 <code>form-sales-automation-改良計画書.html</code>、用語解説 <code>form-sales-automation-用語と仕組み解説.html</code> と併せてどうぞ。</p>
+  </div>
+
+  <!-- TOC -->
+  <h2><span class="n">目</span>目次</h2>
+  <div class="toc">
+    <a href="#summary">1. エグゼクティブサマリー</a><br>
+    <a href="#problem">2. そもそも何が問題だったか</a><br>
+    <a href="#phase0">3. Phase 0 — 見える化の修復</a><br>
+    <a href="#phase1">4. Phase 1 — 偽の成功を撲滅</a><br>
+    <a href="#phase2">5. Phase 2 — 要確認キュー（人の確定UI）</a><br>
+    <a href="#phase3">6. Phase 3 — 無人運用の堅牢化</a><br>
+    <a href="#beforeafter">7. ビフォーアフター比較</a><br>
+    <a href="#numbers">8. 数字で見る成果</a><br>
+    <a href="#env">9. 環境メモ</a><br>
+    <a href="#next">10. 次の一歩（Phase 4：クラウド）</a>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="summary"><span class="n">1</span>エグゼクティブサマリー</h2>
+  <div class="lead">
+    <strong>「フォーム100件以上送って返信0、電話15件も手応えなし」</strong> という状態の原因の一つを掴み、再発しない仕組みを作り込みました。
+    <strong>偽の『送信成功』を許さない3値判定</strong>を背骨に、運用担当者が<strong>1クリックで確定するUI</strong>と<strong>無人で回る土台</strong>まで完成。
+    会社のGitHub組織 <code>(社内GitHub Org)/form-sales-automation</code>（PRIVATE）に**4コミット**で記録しています。
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="big" style="color:var(--green);">4</div><div class="lbl">完了フェーズ</div></div>
+    <div class="kpi"><div class="big" style="color:var(--blue);">5</div><div class="lbl">画面（dashboard）</div></div>
+    <div class="kpi"><div class="big" style="color:var(--yellow);">3値</div><div class="lbl">送信判定<br>(確実/要確認/失敗)</div></div>
+    <div class="kpi"><div class="big" style="color:var(--purple);">35+</div><div class="lbl">自動テスト項目</div></div>
+    <div class="kpi"><div class="big" style="color:var(--orange);">100%</div><div class="lbl">検証通過率</div></div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="problem"><span class="n">2</span>そもそも何が問題だったか</h2>
+  <div class="warn">
+    調査の結果、原因の一つがはっきりしました：<br>
+    <strong>送信ボタンが画面から消えただけで「たぶん成功」と判定する仕組み</strong>になっており、本当は届いていない送信を「成功」として大量に記録していた。
+  </div>
+  <p>これに加えて、次の問題も見つかりました：</p>
+  <ul>
+    <li><strong>ダッシュボードがほぼ全滅</strong>（ログイン以外の全画面でエラー）。「どこに何件送ったか」が見えない状態だった</li>
+    <li><strong>Googleフォームに入力できない</strong>（最初のテストで、フォームが空っぽのまま「成功」扱いになった）</li>
+    <li>返信・アポの記録が<strong>手作業のコマンド</strong>だけで、非エンジニアが触れない</li>
+    <li>自動実行の設定が<strong>二重で食い違い</strong>かつ別PCのパスがハードコード</li>
+  </ul>
+
+  <!-- 3 - Phase 0 -->
+  <h2 id="phase0"><span class="n">3</span>Phase 0 — 見える化の修復 <span class="pill p-green">完了</span></h2>
+  <div class="card" style="margin-top:8px;">
+    <p style="margin:0;color:var(--muted);"><strong>目的：</strong>「どこにどれだけ送ったか」を、誰が見ても一目で分かる状態にする。</p>
+  </div>
+  <h3>主な作業</h3>
+  <ul>
+    <li><strong>壊れていたダッシュボードを復活</strong>：欠落していた共通レイアウト <code>base.html</code> と3画面（レポート／リード一覧／分析）を新規作成。集計プログラム7個を実装</li>
+    <li><strong>「リスト別の送信内訳」</strong>を分析画面に追加 — どのCSVリストに何件送ったかが一目で分かる（ユーザー要望の核心）</li>
+    <li><strong>dry-runモード</strong>（<code>main.py run --dry-run</code>）追加 — 入力まで実行し送信ボタンだけスキップ、スクショ保存、リードを消費しない</li>
+    <li><strong>Googleフォーム対応</strong>：それまで空欄のまま「成功」扱いになっていた問題を解決（role/aria属性ベースで入力）</li>
+    <li><strong>空欄送信防止</strong>：1項目も入力できなければ送らないガードを追加</li>
+    <li>処理日時を記録する <code>processed_at</code> 列を追加、ダッシュボードに「本日の処理内訳」が正しく出るように</li>
+  </ul>
+  <h3>非エンジニア視点での変化</h3>
+  <div class="ba">
+    <div class="before"><strong>Before</strong><br>ログイン以外の全画面がエラー。送信状況は文字だけのコマンドからしか見えない。Googleフォーム宛は空欄送信</div>
+    <div class="arrow">→</div>
+    <div class="after"><strong>After</strong><br>ダッシュボードで「どのリストに何件、どの業種に、何件成功/失敗」が即見える。Googleフォームも埋まる。リハーサル（dry-run）で安全にテストできる</div>
+  </div>
+
+  <!-- 4 - Phase 1 -->
+  <h2 id="phase1"><span class="n">4</span>Phase 1 — 偽の成功を撲滅（3値判定） <span class="pill p-green">完了</span></h2>
+  <div class="card" style="margin-top:8px;">
+    <p style="margin:0;color:var(--muted);"><strong>目的：</strong>「成功＝本当に届いた」を保証する。「迷ったら成功」をやめる。</p>
+  </div>
+  <h3>背骨の変化：判定を 2 値 → 3 値に</h3>
+  <div class="verdicts">
+    <div class="verdict c"><div class="vh" style="color:var(--green);">✓ 確実（confirmed）</div>
+      <div>本当に届いた</div>
+      <div class="small">完了画面・サンクスページへのURL遷移・入力欄消失＋完了見出しの組合せ</div></div>
+    <div class="verdict u"><div class="vh" style="color:var(--yellow);">？ 要確認（uncertain）</div>
+      <div>操作はしたが証拠が弱い</div>
+      <div class="small">今まで「たぶん成功」だったものを全部ここに隔離。運用担当者が目視で確定</div></div>
+    <div class="verdict f"><div class="vh" style="color:var(--red);">✗ 失敗（failed）</div>
+      <div>届いていない</div>
+      <div class="small">エラー表示／送信ボタン残存／入力0件 など</div></div>
+  </div>
+  <h3>具体的に何を変えたか</h3>
+  <ul>
+    <li>送信後の<strong>URL遷移を検出</strong>（thanks/complete/finish 等を含むページに飛んだら強い確証）</li>
+    <li><strong>送信後スクショを常時保存</strong>（<code>logs/sent_*.png</code>）— 後から人が判断できる証拠</li>
+    <li><strong>確認画面のループ突破</strong>（2段階以上のフォームでも最大3回まで確定ボタンを押す）</li>
+    <li><strong>「確実」だけを日次カウンター加算</strong> — 達成数が"本当の成功"だけになる</li>
+    <li>DBに <code>send_log.verdict</code> 列を追加し、ログレベルでも3値を記録</li>
+  </ul>
+  <div class="ok" style="margin-bottom:0;">この1つの変更で<strong>「確実に届く率」という測れる物差し</strong>が初めて手に入りました（後でKPIに登場）。</div>
+
+  <!-- 5 - Phase 2 -->
+  <h2 id="phase2"><span class="n">5</span>Phase 2 — 要確認キュー（人の確定UI） <span class="pill p-green">完了</span></h2>
+  <div class="card" style="margin-top:8px;">
+    <p style="margin:0;color:var(--muted);"><strong>目的：</strong>機械が「分からない」と諦めたものを、人が1クリックで確定できるようにする。</p>
+  </div>
+  <h3>運用担当者の毎日の仕事を2つに絞る</h3>
+  <ol>
+    <li><strong>要確認バッジを 0 にする</strong>（uncertainのスクショを見て届いた/失敗を1クリック）</li>
+    <li><strong>返信が来たら記録する</strong>（画面から1ボタン）</li>
+  </ol>
+  <p>それ以外は全て自動。これが「人は判断だけ」の具体形です。</p>
+  <h3>追加した画面・機能</h3>
+  <ul>
+    <li><code>/review</code>：要確認キュー — 左に会社名・業種・リスト・要確認の理由、右に送信後のスクショ。「届いた」「失敗」「フォーム」の3ボタン</li>
+    <li>ナビバーに <strong>「要確認 (N)」バッジ</strong>。Nが今日の運用担当者のToDo件数になる</li>
+    <li>概要画面に <strong>「確実に届く率」KPI</strong> を新設（4枚目のカード）。本日の処理内訳にも uncertain 行＋<code>/review</code>への動線</li>
+    <li>返信記録ルート <code>/respond</code>（CLIコマンドを画面に移植）</li>
+    <li>スクショ画像配信 <code>/screenshot/&lt;name&gt;</code>（logs/配下のPNGのみ・パストラバーサル防御付き）</li>
+  </ul>
+  <h3>検証</h3>
+  <p>14項目の統合テスト全通過。実機目視で「要確認5件 → 1クリック → uncertain 5→4、確実率 66.7% → 70.0%」がリアルタイムに連動更新することを確認。</p>
+
+  <!-- 6 - Phase 3 -->
+  <h2 id="phase3"><span class="n">6</span>Phase 3 — 無人運用の堅牢化 <span class="pill p-green">完了</span></h2>
+  <div class="card" style="margin-top:8px;">
+    <p style="margin:0;color:var(--muted);"><strong>目的：</strong>人が触らなくても毎日確実に回り、異常があればSlackで気づける状態にする。</p>
+  </div>
+  <h3>主な作業</h3>
+  <ul>
+    <li><strong>曜日対応</strong>：<code>config.yaml</code> の <code>business_days</code> で許可曜日を指定（デフォルト月〜金）。土日に launchd が起動しても即終了する設計</li>
+    <li><strong>自己診断アラート</strong>（daily_maintenance）：
+      <ul>
+        <li>要確認が30件以上溜まったら <code>:mag:</code> Slack 通報</li>
+        <li>直近7日の「確実に届く率」が50%未満になったら <code>:rotating_light:</code> Slack 通報</li>
+      </ul>
+    </li>
+    <li><strong>日次レポート刷新</strong>（slack_report）：本日の処理結果を「確実／要確認／失敗」の3値で表示。累計に <strong>「確実に届く率：◯%」</strong> を明示</li>
+    <li><strong>launchd の実機可搬化</strong>：旧来のハードコードパスを <code>__SCRIPT_DIR__</code> / <code>__PYTHON_BIN__</code> プレースホルダ化。<code>bash setup_launchd.sh</code> が実機の絶対パスを自動検出して展開、<code>.venv/bin/python</code> を優先利用</li>
+  </ul>
+  <h3>検証</h3>
+  <table>
+    <tr><th>検査項目</th><th>結果</th></tr>
+    <tr><td>曜日判定（月/金/土/日 × 営業時間内外 全8パターン）</td><td><span class="pill p-green">8/8 通過</span></td></tr>
+    <tr><td>要確認滞留通報（35件で発火）</td><td><span class="pill p-green">発火</span></td></tr>
+    <tr><td>確実率急落通報（22.2%で発火）</td><td><span class="pill p-green">発火</span></td></tr>
+    <tr><td>誤発火しない（リード豊富＆率良好）</td><td><span class="pill p-green">静か</span></td></tr>
+    <tr><td>日次レポート整形（3値＋率＋要確認促し）</td><td><span class="pill p-green">6/6</span></td></tr>
+    <tr><td>launchd plist 自動展開（実機パス・25スロット）</td><td><span class="pill p-green">OK</span></td></tr>
+    <tr><td>launchd 実機キック動作（exit=0、ログ書き込み）</td><td><span class="pill p-green">成功</span></td></tr>
+  </table>
+
+  <!-- 7 - Before/After -->
+  <h2 id="beforeafter"><span class="n">7</span>ビフォーアフター比較</h2>
+  <table>
+    <tr><th>観点</th><th>Before（直す前）</th><th>After（今）</th></tr>
+    <tr><td>送信成功の定義</td><td>ボタンが消えたら「たぶん成功」</td><td><strong>3値判定</strong>。確証が無ければ「要確認」へ隔離</td></tr>
+    <tr><td>達成数の信頼性</td><td>偽の成功が混入</td><td><strong>「確実に届く率」</strong>で測れる</td></tr>
+    <tr><td>ダッシュボード</td><td>ログイン以外 全画面エラー</td><td>5画面が正常動作（概要／レポート／一覧／分析／要確認）</td></tr>
+    <tr><td>「どこに送ったか」</td><td>CLIから一覧テキストでのみ</td><td>分析画面に<strong>リスト別×文面別の内訳</strong></td></tr>
+    <tr><td>Googleフォーム</td><td>空欄のまま送信＝偽成功</td><td>name属性なしフォームに対応・空欄送信を防止</td></tr>
+    <tr><td>運用担当者の作業</td><td>CLI操作のみ</td><td><strong>1クリックで届いた/失敗を確定</strong>、返信記録も画面から</td></tr>
+    <tr><td>異常検知</td><td>無し</td><td>要確認滞留 ／ 確実率急落 で <strong>Slack 通報</strong></td></tr>
+    <tr><td>曜日制御</td><td>時間帯のみ。土日も送る</td><td>config の <code>business_days</code> で平日のみ</td></tr>
+    <tr><td>スケジューラ</td><td>plistにSatoさん固有パス、cron/launchd 二重で .venv 非対応</td><td>launchd 一本化、<code>bash setup_launchd.sh</code> で<strong>実機パス自動展開</strong></td></tr>
+    <tr><td>テスト手段</td><td>本物に送るしかない</td><td><code>--dry-run</code> でリハーサル可能（送信せずスクショ保存）</td></tr>
+  </table>
+
+  <!-- 8 - Numbers -->
+  <h2 id="numbers"><span class="n">8</span>数字で見る成果</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="big" style="color:var(--blue);">4</div><div class="lbl">本コミット</div></div>
+    <div class="kpi"><div class="big" style="color:var(--green);">~1,200</div><div class="lbl">追加行数（コード）</div></div>
+    <div class="kpi"><div class="big" style="color:var(--yellow);">11</div><div class="lbl">変更/新規ファイル</div></div>
+    <div class="kpi"><div class="big" style="color:var(--purple);">35+</div><div class="lbl">自動テスト</div></div>
+    <div class="kpi"><div class="big" style="color:var(--orange);">5</div><div class="lbl">復活/新規画面</div></div>
+  </div>
+  <p>会社のGitHub組織 <code>(社内GitHub Org)/form-sales-automation</code>（PRIVATE）の <code>phase0-dashboard-fix</code> ブランチに以下の4コミットで記録：</p>
+  <ul>
+    <li><code>9c90271</code> Phase 3：無人運用の堅牢化（曜日対応・自己診断アラート・launchd汎用化）</li>
+    <li><code>633a022</code> Phase 2：要確認キュー（1クリック人間確定UI）</li>
+    <li><code>edebd69</code> Phase 0 + 1：ダッシュボード復活・dry-run・Googleフォーム・3値判定</li>
+    <li><code>87933a3</code> （ベース：運用担当者のオリジナル）</li>
+  </ul>
+
+  <!-- 9 - Env -->
+  <h2 id="env"><span class="n">9</span>環境メモ（今のセットアップ）</h2>
+  <table>
+    <tr><th>項目</th><th>値</th></tr>
+    <tr><td>リポジトリ場所（開発機）</td><td><code>~/work/canal/lead/form-sales-automation</code>（macOS の TCC 制約を避けるため、当初の <code>~/Desktop/...</code> から移動）</td></tr>
+    <tr><td>Python</td><td>Homebrew <code>python@3.13</code>（3.13.13）。Xcode 同梱の python は launchd から起動不可のため避けた</td></tr>
+    <tr><td>仮想環境</td><td><code>.venv/</code>（依存：playwright、google-genai、flask、bs4 等）</td></tr>
+    <tr><td>ローカル launchd</td><td><strong>登録済み</strong>。平日 7:00〜19:00 を 30分毎に起動。<code>bash setup_launchd.sh --unload</code> で停止</td></tr>
+    <tr><td>本番 Gemini APIキー</td><td>ローカルの <code>config.yaml</code> に投入済み（Git管理外）</td></tr>
+    <tr><td>送信者情報</td><td>一部「★要記入」プレースホルダ残り（本格運用前に要記入）</td></tr>
+    <tr><td>GitHub リモート</td><td>origin = (個人GitHub)（個人複製） ／ upstream = (オリジナル開発者)（元） ／ <strong>(社内GitHub Org) = 会社の正本（PRIVATE）</strong></td></tr>
+  </table>
+
+  <!-- 10 - Next -->
+  <h2 id="next"><span class="n">10</span>次の一歩（Phase 4：クラウドへデプロイ）</h2>
+  <div class="lead">
+    ローカルで「動く確認」のゴールに到達したので、次は会社の <strong>クラウドサーバー（Linux）</strong> に載せて24時間無人稼働させる段階に進みます。
+  </div>
+  <h3>Phase 4 でやること（予定）</h3>
+  <ul>
+    <li>専用フォルダ＋専用 .venv＋専用ジョブ名で<strong>既存サービスから隔離</strong>（Claude Code/AI社員/Supabase と共存）</li>
+    <li>Linux なので launchd ではなく <strong>cron または systemd timer</strong> でスケジュール</li>
+    <li><code>playwright install --with-deps chromium</code> で Linux 用ブラウザ＋必要ライブラリ導入</li>
+    <li>専用 Slack チャンネル/Webhook、空きポート、本番 Gemini キー、送信者情報の本番化</li>
+    <li>既存サービスに影響が出ないことを確認しつつ、平日数日の無人稼働を観察</li>
+  </ul>
+  <h3>事前準備として推奨</h3>
+  <ul>
+    <li>専用 Slack チャンネル（例：<code>#営業フォーム</code>）と専用 Webhook の発行</li>
+    <li>クラウド 上で空いているポートの確認（既存サービスと被らないこと）</li>
+    <li>送信者情報（<code>config.yaml</code> の sender）の本番値への差し替え</li>
+  </ul>
+
+  <footer>
+    フォーム営業自動化ツール 改修実施報告書 ／ 弊社 ／ 2026-05-28<br>
+    本資料は社内検討用です。<code>~/work/canal/lead/form-sales-automation-実施報告書.html</code>
+  </footer>
+
+</div>
+</body>
+</html>

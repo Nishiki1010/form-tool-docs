@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+  <meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自動運用に必要な仕組みと用語 — 本ツール</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2230; --border:#30363d;
+    --text:#e6edf3; --muted:#8b949e; --blue:#58a6ff; --blue2:#1f6feb;
+    --green:#3fb950; --yellow:#e3b341; --red:#f85149; --purple:#a371f7;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    line-height:1.85;font-size:15px;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px 100px;}
+  header.hero{background:linear-gradient(135deg,#161b22,#13233f);border-bottom:1px solid var(--border);
+    padding:48px 22px 40px;margin-bottom:14px;}
+  header.hero .inner{max-width:980px;margin:0 auto;}
+  .tag{display:inline-block;background:rgba(88,166,255,.15);color:var(--blue);
+    border:1px solid rgba(88,166,255,.35);border-radius:20px;padding:3px 14px;font-size:.78rem;margin-bottom:14px;}
+  h1{font-size:1.95rem;margin:.2rem 0 .5rem;font-weight:800;letter-spacing:.01em;}
+  .sub{color:var(--muted);font-size:.95rem;}
+  h2{font-size:1.35rem;margin:46px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--border);font-weight:700;}
+  h2 .n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:8px;
+    background:var(--blue2);color:#fff;font-size:.95rem;margin-right:10px;vertical-align:2px;}
+  h3{font-size:1.08rem;margin:24px 0 8px;color:var(--blue);font-weight:700;}
+  p{margin:.5rem 0;}
+  .muted{color:var(--muted);}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:16px 0;}
+  .lead{background:rgba(88,166,255,.08);border-left:4px solid var(--blue);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  .warn{background:rgba(248,81,73,.09);border-left:4px solid var(--red);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  .ok{background:rgba(63,185,80,.09);border-left:4px solid var(--green);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  .note{background:rgba(227,179,65,.09);border-left:4px solid var(--yellow);border-radius:8px;padding:14px 18px;margin:16px 0;}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.92rem;}
+  th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--panel2);color:var(--blue);font-weight:600;}
+  code{background:#0d1117;border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:.85em;color:#ffa657;}
+  ul,ol{margin:.4rem 0 .6rem;padding-left:1.4rem;}
+  li{margin:.28rem 0;}
+  .toc{columns:2;column-gap:30px;font-size:.9rem;}
+  .toc a{color:var(--blue);text-decoration:none;}
+  @media(max-width:640px){.toc{columns:1;}}
+  /* 仕組みカード */
+  .mechs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:18px 0;}
+  .mech{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+  .mech .mh{font-weight:800;font-size:1rem;margin-bottom:4px;color:var(--blue);}
+  .mech .term{font-size:.78rem;color:var(--muted);font-family:Menlo,Consolas,monospace;margin-bottom:8px;}
+  .mech .body{font-size:.9rem;color:var(--text);}
+  .mech .why{font-size:.82rem;color:var(--muted);margin-top:8px;border-top:1px dashed var(--border);padding-top:8px;}
+  /* チップ */
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;}
+  .chip{display:inline-block;border-radius:6px;padding:2px 9px;font-size:.72rem;font-weight:700;border:1px solid var(--border);}
+  .chip.p1{background:rgba(63,185,80,.12);color:#56d364;border-color:rgba(63,185,80,.3);}
+  .chip.p2{background:rgba(88,166,255,.12);color:#79c0ff;border-color:rgba(88,166,255,.3);}
+  .chip.p3{background:rgba(227,179,65,.12);color:#e3b341;border-color:rgba(227,179,65,.3);}
+  .chip.p4{background:rgba(163,113,247,.12);color:#a371f7;border-color:rgba(163,113,247,.3);}
+  .chip.p5{background:rgba(139,148,158,.18);color:#8b949e;}
+  /* 図解 */
+  .flow{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:16px;margin:16px 0;font-family:Menlo,Consolas,monospace;font-size:.85rem;color:var(--muted);line-height:1.7;white-space:pre-wrap;overflow-x:auto;}
+  .split{display:flex;gap:14px;flex-wrap:wrap;}
+  .split > div{flex:1;min-width:240px;}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:50px;padding-top:20px;border-top:1px solid var(--border);}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="inner">
+    <span class="tag">社内資料 ・ 用語と仕組み解説（非エンジニア向け）</span>
+    <h1>自動で回って「人は判断だけ」にするための仕組み</h1>
+    <p class="sub">フォーム営業自動化ツール / Phase 1 進行中の補助資料<br>
+    弊社 ／ 2026-05-28</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <strong>この資料の目的</strong>
+    <p class="muted" style="margin-bottom:0;">改良計画書（Phase 1〜5）を「人は判断だけ」で回すには、裏側にいくつかの仕組みが必要です。
+    この資料では、その仕組みと専門用語を<strong>非エンジニア向けに翻訳</strong>します。
+    Phase 1 が今走っているので、まずそこで使う言葉から、その先で必要になる言葉まで順に説明します。</p>
+  </div>
+
+  <div class="toc">
+    <a href="#core">1. 一番大事な考え方：HITL</a><br>
+    <a href="#mechs">2. 必要な仕組み12個</a><br>
+    <a href="#flow">3. 1日の流れ（図解）</a><br>
+    <a href="#human">4. 人が触る2つの画面</a><br>
+    <a href="#phase-map">5. フェーズ別「何の言葉が出てくるか」</a><br>
+    <a href="#glossary">6. 用語集（早見表）</a><br>
+    <a href="#qa">7. よくある勘違い</a><br>
+    <a href="#next">8. いま運用担当者が覚えるべきこと</a>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="core"><span class="n">1</span>一番大事な考え方：HITL（人は判断だけ）</h2>
+  <p><strong>HITL（ヒットル）</strong>＝ <em>Human In The Loop</em>。「機械の処理の輪の中に、人が判断ポイントとして入る」設計のことです。</p>
+  <div class="lead">
+    <strong>全自動 ≠ 人がゼロ。</strong>
+    機械は「届いたっぽいけど確証なし」みたいな曖昧な判断が苦手。
+    そこだけ人が1クリックで決め、残り全部を機械にやらせる ── これが HITL。
+  </div>
+  <p>改良計画書の「3つの判定（確実／要確認／失敗）」は、この HITL を実現するための<strong>仕分け箱</strong>です。
+  「要確認」の箱だけ人（運用担当者）が見る、それ以外は機械が淡々と処理する。</p>
+
+  <!-- 2 -->
+  <h2 id="mechs"><span class="n">2</span>必要な仕組み12個（用語＋意味）</h2>
+  <p class="muted">「人は判断だけ」を成立させるために裏側で必要なものを、登場順に並べました。チップは「どのフェーズで主に使うか」です。</p>
+
+  <div class="mechs">
+
+    <div class="mech">
+      <div class="mh">① 証跡（エビデンス）</div>
+      <div class="term">screenshot / evidence</div>
+      <div class="body">送信した瞬間の<strong>画面のスクショ</strong>と<strong>送信先URL・時刻</strong>をセットで保存しておくこと。あとで「本当に届いた？」を人が見て判断する材料になります。</div>
+      <div class="why">これが無いと、要確認に振り分けられても人が確認しようがない。<span class="chips"><span class="chip p1">Phase 1</span><span class="chip p2">Phase 2</span></span></div>
+    </div>
+
+    <div class="mech">
+      <div class="mh">② セレクタ / DOM判定</div>
+      <div class="term">selector / DOM</div>
+      <div class="body">Webページの中の「ここがサンクスメッセージだ」「ここが送信ボタンだ」と<strong>場所を指し示す住所</strong>のこと。これを使って「完了画面が出たか？」を機械が判定します。</div>
+      <div class="why">「送信ボタンが消えた＝成功」みたいな雑な判定をやめ、「完了の証拠そのもの」を見るために必要。<span class="chips"><span class="chip p1">Phase 1</span></span></div>
+    </div>
+
+    <div class="mech">
+      <div class="mh">③ リトライ／バックオフ</div>
+      <div class="term">retry / backoff</div>
+      <div class="body">失敗したら<strong>少し時間を置いてもう一度試す</strong>。最初は10秒、次は30秒…と間隔を空けるのが「バックオフ」。連打で相手サーバーに迷惑をかけないようにする工夫。</div>
+      <div class="why">一時的な通信エラーで「失敗」に振り分けるとリードを無駄にする。<span class="chips"><span class="chip p1">Phase 1</span></span></div>
+    </div>
+
+    <div class="mech">
+      <div class="mh">④ 冪等性（べきとうせい）</div>
+      <div class="term">idempotency</div>
+      <div class="body">「<strong>同じ会社に2回送らない</strong>」を保証する仕組み。送信前に「この会社はもう送ったか？」をデータベースで確認してからしか送信しない。</div>
+      <div class="why">自動で何度も動くからこそ、二重送信が一番怖い。HITLの信頼を担保する基礎。<span class="chips"><span class="chip p1">Phase 1</span><span class="chip p3">Phase 3</span></span></div>
+    </div>
+
+    <div class="mech">
+      <div class="mh">⑤ キュー（要確認キュー）</div>
+      <div class="term">queue</div>
+      <div class="body">「<strong>あとで処理するモノを並べておく行列</strong>」。要確認の送信を1か所に集めておき、運用担当者が上から順番に判定していく場所。</div>
+      <div class="why">人の作業を「決まった場所・決まった操作」にまとめる＝迷わなくなる。<span class="chips"><span class="chip p2">Phase 2</span></span></div>
+    </div>
+
+    <div class="mech">
+      <div class="mh">⑥ レート制限</div>
+      <div class="term">rate limit</div>
+      <div class="body">「1時間に〇件まで」「最短〇秒に1件」と<strong>送信ペースの上限</strong>を決めること。相手サーバーへの負担と、スパム判定の回避が目的。</div>
+      <div class="why">無制限に投げると相手にもクラウドサーバーにも嫌われる。<span class="chips"><span class="chip p3">Phase 3</span><span class="chip p4">Phase 4</span></span></div>
+    </div>
+
+    <div class="mech">
+      <div class="mh">⑦ 定期実行（cron）</div>
+      <div class="term">cron / scheduler</div>
+      <div class="body">「<strong>毎日9時に動かす</strong>」のように、決まった時刻に決まった処理を勝手にスタートさせる仕組み。誰もPCを開かなくても回る。</div>
+      <div class="why">「人が起動ボタンを押す」をなくす。無人運用の心臓部。<span class="chips"><span class="chip p3">Phase 3</span><span class="chip p4">Phase 4</span></span></div>
+    </div>
+
+    <div class="mech">
+      <div class="mh">⑧ ヘルスチェック／死活監視</div>
+      <div class="term">health check</div>
+      <div class="body">「<strong>ツール自身がちゃんと動いているか？</strong>」を定期的に自己点検する仕組み。動かなくなったら通知が飛ぶ。</div>
+      <div class="why">無人運用の最大の罠は「いつの間にか止まっている」。誰も気づかない事故を防ぐ。<span class="chips"><span class="chip p3">Phase 3</span><span class="chip p4">Phase 4</span></span></div>
+    </div>
+
+    <div class="mech">
+      <div class="mh">⑨ アラート（Slack通知）</div>
+      <div class="term">alert / webhook</div>
+      <div class="body">異常時に<strong>Slackへ自動で投げ込まれるメッセージ</strong>。「Webhook（ウェブフック）」は、ツール同士をつなぐ呼び鈴のような仕組み。</div>
+      <div class="why">人が監視画面を見に行くのではなく、必要なときだけ呼ばれる。AI社員のチャンネルと混ぜないため<strong>専用チャンネル</strong>にする。<span class="chips"><span class="chip p3">Phase 3</span><span class="chip p4">Phase 4</span></span></div>
+    </div>
+
+    <div class="mech">
+      <div class="mh">⑩ 監査ログ</div>
+      <div class="term">audit log</div>
+      <div class="body">「<strong>いつ・どこへ・何を送って・結果はどうだったか</strong>」の全履歴。証跡（①）と違ってテキストの記録。問題が起きた時の解明と、レポート集計の元データになる。</div>
+      <div class="why">「送ったつもり」を撲滅した先で、数字で改善するための土台。<span class="chips"><span class="chip p1">Phase 1</span><span class="chip p3">Phase 3</span></span></div>
+    </div>
+
+    <div class="mech">
+      <div class="mh">⑪ ジョブ／プロセス隔離</div>
+      <div class="term">job / process isolation</div>
+      <div class="body">クラウドサーバーで他のサービス（Claude Code・AI社員・Supabase）と<strong>ぶつからないように"間借り"する</strong>仕組み。専用フォルダ・専用の実行環境・専用のジョブ名で分ける。</div>
+      <div class="why">既存サービスへの事故を起こさないための前提条件。<span class="chips"><span class="chip p4">Phase 4</span></span></div>
+    </div>
+
+    <div class="mech">
+      <div class="mh">⑫ ロールバック</div>
+      <div class="term">rollback</div>
+      <div class="body">「アップデートで壊れたら<strong>すぐ前の状態に戻せる</strong>」仕組み。本番に出す前にバージョンを記録しておく。</div>
+      <div class="why">無人で24時間動くなら、壊れた時に1分で戻せる準備が要る。<span class="chips"><span class="chip p4">Phase 4</span></span></div>
+    </div>
+
+  </div>
+
+  <!-- 3 -->
+  <h2 id="flow"><span class="n">3</span>1日の流れ（仕組みがどこで使われるか図解）</h2>
+  <div class="flow">
+   [⑦ cron 朝9時]
+        ↓
+   送信先リストから1社ピック
+        ↓
+   [④ 冪等性チェック] ── 既に送ってたら飛ばす
+        ↓
+   ブラウザでフォーム開く
+        ↓
+   AI解析 → 入力 → 送信ボタン
+        ↓
+   [② DOM判定] サンクス画面ある?
+        ├─ ある   → ✓ 確実
+        ├─ 怪しい → ？ 要確認 ──→ [⑤ キュー]へ ──→ 🧑 運用担当者が判定
+        └─ ない   → ✗ 失敗 ──→ [③ リトライ] or 諦め
+        ↓
+   [① 証跡 保存] + [⑩ 監査ログ 書き込み]
+        ↓
+   次の1社へ（[⑥ レート制限] で間隔を空ける）
+
+   [⑧ ヘルスチェック] が裏で常に動いていて、
+   止まったら [⑨ Slackアラート] が飛ぶ。
+
+   ぜんぶ クラウド サーバー上で [⑪ 隔離された場所] で動く。
+   何かあったら [⑫ ロールバック] で前の版に戻す。
+  </div>
+
+  <!-- 4 -->
+  <h2 id="human"><span class="n">4</span>人（運用担当者）が触る画面は2つだけ</h2>
+  <div class="split">
+    <div class="card">
+      <h3 style="margin-top:0;">画面A：要確認キュー</h3>
+      <p class="muted" style="margin:0;">バッジに数字が出てたら開く。1件ずつスクショと送信先URLが並ぶ。
+      <strong>「届いた」「届いてない」をボタンで1クリック</strong>。それだけ。</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">画面B：返信・アポ記録</h3>
+      <p class="muted" style="margin:0;">返信が来た会社を選び、<strong>「返信あり」「アポ獲得」</strong>を入力。
+      集計レポートに自動で反映されるので、Excelもコマンドも不要。</p>
+    </div>
+  </div>
+  <div class="ok" style="margin-bottom:0;">この2画面以外は<strong>「自動で勝手にやってる」</strong>と思って大丈夫。何かあれば Slack に通知が飛びます。</div>
+
+  <!-- 5 -->
+  <h2 id="phase-map"><span class="n">5</span>フェーズ別「何の言葉が出てくるか」</h2>
+  <table>
+    <tr><th>フェーズ</th><th>主に登場する仕組み</th><th>運用担当者が知っておきたい単語</th></tr>
+    <tr><td><strong>Phase 1</strong>（今ここ）<br>偽の成功撲滅</td>
+        <td>① 証跡、② DOM判定、③ リトライ、④ 冪等性、⑩ 監査ログ</td>
+        <td>「確実／要確認／失敗」「スクショ証跡」</td></tr>
+    <tr><td><strong>Phase 2</strong><br>要確認キュー</td>
+        <td>⑤ キュー</td>
+        <td>「キュー（行列）」「1クリック判定」</td></tr>
+    <tr><td><strong>Phase 3</strong><br>無人運用</td>
+        <td>⑥ レート制限、⑦ cron、⑧ ヘルスチェック、⑨ Slackアラート</td>
+        <td>「cron（クーロン）」「ヘルスチェック」「Webhook」</td></tr>
+    <tr><td><strong>Phase 4</strong><br>クラウドへ</td>
+        <td>⑪ プロセス隔離、⑫ ロールバック、⑥ レート制限の見直し</td>
+        <td>「デプロイ」「隔離」「ロールバック」</td></tr>
+    <tr><td><strong>Phase 5</strong>（任意）<br>精度上積み</td>
+        <td>HITL の応用（文面承認）、返信自動検知、Supabase連携</td>
+        <td>「承認フロー」「自動検知」</td></tr>
+  </table>
+
+  <!-- 6 -->
+  <h2 id="glossary"><span class="n">6</span>用語集（早見表）</h2>
+  <table>
+    <tr><th>用語</th><th>かみ砕いた意味</th></tr>
+    <tr><td>HITL（ヒットル）</td><td>機械の処理の中に、人の判断を1か所だけ入れる設計</td></tr>
+    <tr><td>キュー</td><td>あとで処理する仕事の行列</td></tr>
+    <tr><td>cron（クーロン）</td><td>「毎日◯時に動かす」を実現するタイマー</td></tr>
+    <tr><td>Webhook（ウェブフック）</td><td>ツール同士をつなぐ呼び鈴。Slack通知の正体</td></tr>
+    <tr><td>ヘルスチェック</td><td>「ツールが生きてるか？」の自動見回り</td></tr>
+    <tr><td>冪等性（べきとうせい）</td><td>同じ操作を何回やっても結果が1回分にしかならない安全装置</td></tr>
+    <tr><td>セレクタ／DOM</td><td>Webページの中の「場所の住所」</td></tr>
+    <tr><td>レート制限</td><td>送信ペースの上限。スパム判定よけ</td></tr>
+    <tr><td>リトライ／バックオフ</td><td>失敗時に少し待ってから再挑戦する作法</td></tr>
+    <tr><td>監査ログ</td><td>誰が・いつ・何をやったかの履歴帳</td></tr>
+    <tr><td>証跡（エビデンス）</td><td>送信時の画面スクショなど、後から証拠になる物</td></tr>
+    <tr><td>デプロイ</td><td>「手元で動いたもの」を本番サーバーに載せること</td></tr>
+    <tr><td>ロールバック</td><td>壊れたら前のバージョンに戻すこと</td></tr>
+    <tr><td>プロセス隔離</td><td>同じサーバーの中で他のサービスとぶつからないように区切ること</td></tr>
+    <tr><td>dry-run（ドライラン）</td><td>本番に送らずに動作だけ試すリハーサル</td></tr>
+  </table>
+
+  <!-- 7 -->
+  <h2 id="qa"><span class="n">7</span>よくある勘違い</h2>
+  <div class="warn">
+    <strong>勘違い①「自動 = 人が要らない」</strong><br>
+    違います。<strong>判断は人がやる前提</strong>です。機械は判断が苦手な領域を全部「要確認」に投げてくる。
+    そこを人が捌くからこそ、品質が落ちないまま無人運用ができます。
+  </div>
+  <div class="warn">
+    <strong>勘違い②「成功率＝送信成功の割合」</strong><br>
+    違います。今後の成功率は<strong>「確実に届いた率」</strong>（confirmed の割合）を指します。
+    要確認や失敗を混ぜないので、数字が以前より低く見えるのは正常です。
+  </div>
+  <div class="warn">
+    <strong>勘違い③「クラウドに載せた瞬間から24時間動く」</strong><br>
+    順番が逆です。<strong>手元で完成・検証してから クラウド に載せる</strong>。
+    手元（Mac）でフェーズ1〜3を終わらせてから、フェーズ4でやっと本番へ。
+  </div>
+
+  <!-- 8 -->
+  <h2 id="next"><span class="n">8</span>いま運用担当者が覚えるべきこと（最小セット）</h2>
+  <div class="ok">
+    Phase 1 が走っている今、覚える必要があるのは<strong>たった3つ</strong>です。
+    <ol style="margin:8px 0 0;">
+      <li><strong>3判定（確実／要確認／失敗）</strong> ── 今までの「成功」は2つに分かれる</li>
+      <li><strong>証跡（スクショ）</strong> ── 送信のたびに自動で保存される。あとで人が見る材料</li>
+      <li><strong>HITL</strong> ── 「要確認だけ人がやる」が新しいルール</li>
+    </ol>
+    Phase 2 が始まったら「キュー」、Phase 3 で「cron / Slack通知 / ヘルスチェック」が加わります。<br>
+    それまでは上の3語だけで会話は成立します。
+  </div>
+
+  <footer>
+    自動運用に必要な仕組みと用語 解説 ／ 弊社 ／ 2026-05-28<br>
+    本資料は社内検討用です。改良計画書とセットで読んでください。
+  </footer>
+
+</div>
+</body>
+</html>
